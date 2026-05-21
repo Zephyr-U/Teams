@@ -32,6 +32,14 @@ class Task:
     title: str
     lines: list[str]
 
+    @property
+    def display_student(self) -> str:
+        return self.student.rstrip("_")
+
+    @property
+    def issue_title(self) -> str:
+        return f"{self.display_student}: {self.title}"
+
 
 def profile_paths(vault: Path) -> list[Path]:
     group_path = vault / GROUP_DIR
@@ -93,7 +101,7 @@ def issue_body(task: Task, vault: Path) -> str:
     original = "\n".join(task.lines)
     return "\n".join(
         [
-            f"Student: {task.student}",
+            f"Student: {task.display_student}",
             f"Source: {rel_path}",
             "",
             "Original Obsidian task:",
@@ -119,7 +127,7 @@ def run_issue_create(repo: str, task: Task, vault: Path, label: str | None) -> s
         "--repo",
         repo,
         "--title",
-        task.title,
+        task.issue_title,
         "--body-file",
         body_file,
     ]
@@ -160,11 +168,11 @@ def sync(repo: str, vault: Path, label: str | None, dry_run: bool) -> int:
 
     for task in tasks:
         if dry_run:
-            print(f"WOULD_CREATE {repo}: {task.student} - {task.title}")
+            print(f"WOULD_CREATE {repo}: {task.issue_title}")
             continue
         issue_url = run_issue_create(repo, task, vault, label)
         add_issue_backlink(task.profile_path, task, repo, issue_url, dry_run)
-        print(f"CREATED {repo}: {task.student} - {task.title} -> {issue_url}")
+        print(f"CREATED {repo}: {task.issue_title} -> {issue_url}")
 
     if dry_run:
         print("Dry run only; no issues created.")
