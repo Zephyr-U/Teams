@@ -5,8 +5,12 @@ This repo is used as the GitHub issue inbox for Microsoft Teams-created student 
 The local sync script reads `Zephyr-U/Teams` issues with `gh` and writes task records into the ASIC Obsidian vault:
 
 ```bash
+python3 scripts/normalize_obsidian_profiles.py --dry-run
+python3 scripts/normalize_obsidian_profiles.py
 python3 scripts/sync_issues_to_obsidian.py --dry-run
 python3 scripts/sync_issues_to_obsidian.py
+python3 scripts/sync_obsidian_to_issues.py --dry-run
+python3 scripts/sync_obsidian_to_issues.py
 ```
 
 Sync rules:
@@ -18,3 +22,11 @@ Sync rules:
 - Low-confidence matches are reported as `NEEDS_ASSIGNMENT` and are not written.
 
 The script maintains a `## Tasks` section in `Research Group/<student>.md` profile notes and leaves `Research Group/Group Updates.md` as the current-status summary.
+
+Reverse sync rules:
+
+- Student profile notes use `## Info`, `## Current Status`, and `## Tasks`.
+- Only `## Tasks` entries written as `- **Open** - ...` are eligible for GitHub issue creation.
+- Tasks that already have a GitHub URL or `github-issue` marker are not recreated.
+- `## Current Status` bullets are never converted into issues.
+- GitHub remains the source of truth for completion and cancellation.
