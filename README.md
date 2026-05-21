@@ -22,6 +22,7 @@ Sync rules:
 - Low-confidence matches are reported as `NEEDS_ASSIGNMENT` and are not written.
 
 The script maintains a `## Tasks` section in `Research Group/<student>.md` profile notes and leaves `Research Group/Group Updates.md` as the current-status summary.
+When GitHub-to-Obsidian sync changes a student profile task, the profile's top `**Updated**` date is refreshed to the sync date.
 
 Reverse sync rules:
 

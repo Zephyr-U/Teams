@@ -17,7 +17,7 @@ DEFAULT_VAULT = Path(
     "/Users/zephyr.u/Library/Mobile Documents/iCloud~md~obsidian/Documents/ASIC"
 )
 GROUP_DIR = "Research Group"
-EXCLUDED_PROFILES = {"Group Updates.md", "Zephyr.md"}
+EXCLUDED_PROFILES = {"Group Updates.md", "0-Group Updates.md", "Zephyr.md"}
 OPEN_TASK_RE = re.compile(r"^- \*\*Open\*\* - (?P<title>.+?)\s*$")
 MARKER_RE = re.compile(r"<!-- github-issue: [^#]+#\d+ -->")
 ISSUE_URL_RE = re.compile(r"https://github\.com/[^\s)>\]]+/issues/\d+")

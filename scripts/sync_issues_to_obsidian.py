@@ -19,7 +19,7 @@ DEFAULT_VAULT = Path(
     "/Users/zephyr.u/Library/Mobile Documents/iCloud~md~obsidian/Documents/ASIC"
 )
 GROUP_DIR = "Research Group"
-EXCLUDED_PROFILES = {"Group Updates.md", "Zephyr.md"}
+EXCLUDED_PROFILES = {"Group Updates.md", "0-Group Updates.md", "Zephyr.md"}
 ISSUE_FIELDS = (
     "number,title,state,stateReason,createdAt,closedAt,author,assignees,url,body"
 )
@@ -184,6 +184,19 @@ def issue_date(iso_date: str) -> str:
     return datetime.fromisoformat(iso_date.replace("Z", "+00:00")).strftime("%-d %b %Y")
 
 
+def today_label() -> str:
+    return datetime.now().strftime("%-d %b %Y")
+
+
+def touch_updated(text: str, updated_date: str) -> str:
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        if line.startswith("**Updated**:"):
+            lines[index] = f"**Updated**: {updated_date}"
+            return "\n".join(lines).rstrip() + "\n"
+    return text
+
+
 def render_entry(issue: Issue, status: str) -> str:
     lines = [
         f"- **{status}** - {issue.title}",
@@ -230,6 +243,7 @@ def sync(repo: str, vault: Path, limit: int, dry_run: bool, strict: bool) -> int
     issues = run_gh(repo, limit)
     changed_files: set[Path] = set()
     needs_assignment: list[Issue] = []
+    sync_date = today_label()
 
     for issue in issues:
         status = issue.normalized_status
@@ -238,6 +252,8 @@ def sync(repo: str, vault: Path, limit: int, dry_run: bool, strict: bool) -> int
             for path in profiles:
                 text = path.read_text(encoding="utf-8")
                 new_text, removed = remove_entry(text, issue.marker)
+                if removed:
+                    new_text = touch_updated(new_text, sync_date)
                 if removed and write_if_changed(path, new_text, dry_run):
                     changed_files.add(path)
                     removed_any = True
@@ -259,6 +275,8 @@ def sync(repo: str, vault: Path, limit: int, dry_run: bool, strict: bool) -> int
                 new_text = upsert_entry(text, issue, status)
             else:
                 new_text, _ = remove_entry(text, issue.marker)
+            if new_text != text:
+                new_text = touch_updated(new_text, sync_date)
             if write_if_changed(path, new_text, dry_run):
                 changed_files.add(path)
         print(f"SYNC {repo}#{issue.number} -> {target.name}: {status} ({reason})")

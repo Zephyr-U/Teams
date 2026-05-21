@@ -11,7 +11,7 @@ DEFAULT_VAULT = Path(
     "/Users/zephyr.u/Library/Mobile Documents/iCloud~md~obsidian/Documents/ASIC"
 )
 GROUP_DIR = "Research Group"
-EXCLUDED_PROFILES = {"Group Updates.md", "Zephyr.md"}
+EXCLUDED_PROFILES = {"Group Updates.md", "0-Group Updates.md", "Zephyr.md"}
 INFO_PREFIXES = (
     "- **Email**:",
     "- **Past Tapeout**:",
